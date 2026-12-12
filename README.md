@@ -40,3 +40,7 @@ flutter run
 - An empty bucket totals zero; multiple amounts sum to the expected value (use a floating-point tolerance in tests).
 
 These are suggested checks, not verified test results. No runtime changes are required to use this guide.
+
+## Known edge case: undo after removing the final expense
+
+Code inspection of `lib/widget/expenses.dart` shows that removing the final item sets `isEmpty` to true. The SnackBar undo callback reinserts the item but does not reset that flag, so the empty-state view can remain visible even after restoration. To reproduce manually, remove every item and immediately undo the last removal. Expected: the restored item is visible. Suggested future fix: derive the empty state directly from `_registeredExpenses.isEmpty` instead of maintaining a separate mutable flag. Add a widget regression test before changing runtime behavior. This finding is based on source inspection, not an executed test.
