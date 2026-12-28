@@ -13,21 +13,25 @@ class ExpensesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-        shrinkWrap: true,
-        itemCount: expenses.length,
-        itemBuilder: (cxt, index) => Dismissible(
-            key: ValueKey(expenses[index]),
-            background: Container(
-                color: Theme.of(context)
-                    .colorScheme
-                    .onPrimaryContainer
-                    .withOpacity(0.80),
-                margin: EdgeInsets.symmetric(
-                    horizontal:
-                        Theme.of(context).cardTheme.margin!.horizontal)),
-            onDismissed: (direction) {
-              onRemoved(expenses[index]);
-            },
-            child: ExpensesItems(expenses[index])));
+      shrinkWrap: true,
+      itemCount: expenses.length,
+      itemBuilder: (context, index) {
+        final expense = expenses[index];
+        return Dismissible(
+          key: ValueKey(expense.id),
+          background: Container(
+            color: Theme.of(context)
+                .colorScheme
+                .onPrimaryContainer
+                .withOpacity(0.80),
+            margin: EdgeInsets.symmetric(
+              horizontal: Theme.of(context).cardTheme.margin?.horizontal ?? 0,
+            ),
+          ),
+          onDismissed: (_) => onRemoved(expense),
+          child: ExpensesItems(expense),
+        );
+      },
+    );
   }
 }
