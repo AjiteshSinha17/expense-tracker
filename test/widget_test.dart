@@ -1,32 +1,57 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:expense_tracker/models/expense.dart';
+import 'package:expense_tracker/widget/expenses.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+Expense makeExpense(double amount, Category category) => Expense(
+      title: 'Test expense',
+      amount: amount,
+      date: DateTime(2026, 1, 1),
+      category: category,
+    );
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp() as Widget);
+  test('Expense bucket filters and totals only its category', () {
+    final expenses = [
+      makeExpense(25.5, Category.food),
+      makeExpense(10, Category.travel),
+      makeExpense(4.5, Category.food),
+    ];
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final bucket = ExpenseBucket.forCategory(expenses, Category.food);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(bucket.expenses, hasLength(2));
+    expect(bucket.totalExpenses, 30);
+    expect(ExpenseBucket.forCategory(expenses, Category.work).totalExpenses, 0);
   });
-}
 
-class MyApp {
-  const MyApp();
+  testWidgets('Undo restores the last deleted expense from empty state',
+      (tester) async {
+    // Real app screen, without relying on the generated counter template.
+    await tester.pumpWidget(const MaterialApp(home: Expenses()));
+
+    Future<void> dismissFirstExpense() async {
+      final item = tester.widget<Dismissible>(
+        find.byType(Dismissible).first,
+      );
+      item.onDismissed!(DismissDirection.endToStart);
+      await tester.pumpAndSettle();
+    }
+
+    await dismissFirstExpense();
+    // Let the first snackbar expire before deleting the last expense.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    await dismissFirstExpense();
+
+    expect(find.text('NO Expense'), findsOneWidget);
+    expect(find.byType(Dismissible), findsNothing);
+
+    await tester.tap(find.text('UNDO'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('NO Expense'), findsNothing);
+    expect(find.text('Flutter'), findsOneWidget);
+    expect(find.byType(Dismissible), findsOneWidget);
+  });
 }
