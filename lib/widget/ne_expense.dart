@@ -28,30 +28,29 @@ class _NewExpenseState extends State<NewExpense> {
         firstDate: firstDate,
         lastDate: now);
 
+    if (!mounted || pickDate == null) return;
+
     setState(() {
       _selectedDate = pickDate;
     });
   }
 
   final _title = TextEditingController();
+  final _amount = TextEditingController();
 
   @override
   void dispose() {
     _title.dispose();
-    super.dispose();
-  }
-
-  final _amount = TextEditingController();
-
-  void dispoze() {
     _amount.dispose();
     super.dispose();
   }
 
   void _submitExpenseData() {
-    final enteredAmount = double.tryParse(_amount.text);
+    final enteredAmount = double.tryParse(_amount.text.trim());
 
-    final amountInvalid = enteredAmount == null || enteredAmount <= 0;
+    final amountInvalid = enteredAmount == null ||
+        !enteredAmount.isFinite ||
+        enteredAmount <= 0;
     if (_title.text.trim().isEmpty || amountInvalid || _selectedDate == null) {
       // Error  msg display
 
@@ -73,7 +72,7 @@ class _NewExpenseState extends State<NewExpense> {
       return;
     }
     widget.onAddExpense(Expense(
-        title: _title.text,
+        title: _title.text.trim(),
         amount: enteredAmount,
         date: _selectedDate!,
         category: _selectedCategory));
