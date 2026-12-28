@@ -25,24 +25,17 @@ class _ExpensesState extends State<Expenses> {
         category: Category.work),
   ];
 
-  bool isEmpty = false;
-
   void _addExpense(Expense expense) {
     setState(() {
       _registeredExpenses.add(expense);
-      if (_registeredExpenses.length > 0) {
-        isEmpty = false;
-      }
     });
   }
 
   void _removeExpense(Expense expense) {
     final expenseIndex = _registeredExpenses.indexOf(expense);
+    if (expenseIndex == -1) return;
     setState(() {
-      _registeredExpenses.remove(expense);
-      if (_registeredExpenses.length == 0) {
-        isEmpty = true;
-      }
+      _registeredExpenses.removeAt(expenseIndex);
     });
 
 // for pop msg to undo and the expense has been deleted
@@ -52,8 +45,12 @@ class _ExpensesState extends State<Expenses> {
         action: SnackBarAction(
           label: "UNDO",
           onPressed: () {
+            if (!mounted) return;
             setState(() {
-              _registeredExpenses.insert(expenseIndex, expense);
+              final restoreIndex = expenseIndex > _registeredExpenses.length
+                  ? _registeredExpenses.length
+                  : expenseIndex;
+              _registeredExpenses.insert(restoreIndex, expense);
             });
           },
         )));
@@ -68,13 +65,6 @@ class _ExpensesState extends State<Expenses> {
 
   @override
   Widget build(BuildContext context) {
-    // Widget mainContent
-
-    // if (_registeredExpenses.isEmpty) {
-    //   // mainContent = ExpensesList(
-    //   //     expenses: _registeredExpenses, onRemoved: _removeExpense);
-    // }
-
     return Scaffold(
         appBar: AppBar(
           title: const Text('Flutter Expense Tracker'),
@@ -87,7 +77,7 @@ class _ExpensesState extends State<Expenses> {
           children: [
             const Text("THE CHART"),
             Expanded(
-                child: isEmpty
+                child: _registeredExpenses.isEmpty
                     ? const Center(child: Text("NO Expense"))
                     : ExpensesList(
                         expenses: _registeredExpenses,
