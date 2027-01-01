@@ -85,7 +85,7 @@ class _ExpensesState extends State<Expenses> {
               child: Semantics(
                 header: true,
                 child: Text(
-                  'Total expenses: \$\${_totalExpenses.toStringAsFixed(2)}',
+                  'Total expenses: \${_totalExpenses.toStringAsFixed(2)}',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
