@@ -30,6 +30,8 @@ void main() {
     // Real app screen, without relying on the generated counter template.
     await tester.pumpWidget(const MaterialApp(home: Expenses()));
 
+    expect(find.text('Total expenses: \$4000.80'), findsOneWidget);
+
     Future<void> dismissFirstExpense() async {
       final item = tester.widget<Dismissible>(
         find.byType(Dismissible).first,
@@ -46,12 +48,14 @@ void main() {
 
     expect(find.text('NO Expense'), findsOneWidget);
     expect(find.byType(Dismissible), findsNothing);
+    expect(find.text('Total expenses: \$0.00'), findsOneWidget);
 
     await tester.tap(find.text('UNDO'));
     await tester.pumpAndSettle();
 
     expect(find.text('NO Expense'), findsNothing);
     expect(find.text('Flutter'), findsOneWidget);
+    expect(find.text('Total expenses: \$2000.90'), findsOneWidget);
     expect(find.byType(Dismissible), findsOneWidget);
   });
 }
