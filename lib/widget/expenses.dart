@@ -56,6 +56,11 @@ class _ExpensesState extends State<Expenses> {
         )));
   }
 
+  double get _totalExpenses => _registeredExpenses.fold<double>(
+        0,
+        (total, expense) => total + expense.amount,
+      );
+
   void _expenseoverlay() {
     showModalBottomSheet(
         isScrollControlled: true,
@@ -75,7 +80,16 @@ class _ExpensesState extends State<Expenses> {
         ),
         body: Column(
           children: [
-            const Text("THE CHART"),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  'Total expenses: \$\${_totalExpenses.toStringAsFixed(2)}',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ),
             Expanded(
                 child: _registeredExpenses.isEmpty
                     ? const Center(child: Text("NO Expense"))
